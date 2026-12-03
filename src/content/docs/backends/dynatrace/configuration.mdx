@@ -26,7 +26,7 @@ Recommended settings:
 
 | Setting | Value |
 |---|---|
-| Name | `ms_teams` |
+| Name | `ms_teams` (default) — if you use another name, set it in the app's **OpenPipeline destination bucket** setting so the app reads the same bucket |
 | Display name | `Microsoft Teams Observability` |
 | Table type | `logs` |
 | Retention | `90` days (adjust to policy) |
@@ -38,7 +38,7 @@ flowchart LR
     A[Incoming MSTeams JSON logs] --> B[Processing step]
     B --> C[Metric extraction]
     C --> D[Storage assignment]
-    D --> E[ms_teams Grail bucket]
+    D --> E["Grail bucket (ms_teams by default)"]
 ```
 
 Configure these steps:
@@ -53,7 +53,7 @@ Configure these steps:
   Example: build percentile widgets from extracted values.
 - **Storage assignment step**
   Why: guarantee Teams records are stored in the expected bucket.
-  What: route processed Teams records to `ms_teams`.
+  What: route processed Teams records to the Grail bucket — `ms_teams` unless the app's **OpenPipeline destination bucket** setting names another one.
   Example: assign all `MSTeams_*` records to one storage target.
 
 <Aside type="note">

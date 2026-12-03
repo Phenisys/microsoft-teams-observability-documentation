@@ -238,7 +238,9 @@ This is the **foundation of the data pipeline** — without a valid bucket, ever
 
 ### How it works
 
-The app looks for a bucket named `ms_teams` (by default) when it starts:
+The app reads **one** bucket for every query: the one named in the app setting **OpenPipeline destination bucket**. The default is `ms_teams`, so an installation that never touches the setting behaves exactly as before.
+
+At startup the app checks that bucket:
 
 | State | What you see | What to do |
 |-------|-------------|------------|
@@ -246,6 +248,20 @@ The app looks for a bucket named `ms_teams` (by default) when it starts:
 | **Bucket exists** | Bucket details: name, retention days, status | Everything is fine. No action needed. |
 | **Bucket not found** | A creation form | Fill in the fields below and create it |
 | **Error** | Warning with error message | Check permissions (see below) |
+
+### Using a bucket with a different name
+
+When your Grail naming rules impose another bucket (for example `logs_ms_teams_30d`), point the app at it instead of renaming the app's default:
+
+1. In **Bucket Configuration**, enter the bucket name and save.
+2. In **OpenPipeline Configuration**, make sure the storage assignment routes new logs to that same bucket.
+3. Reopen the app so every panel reads the new bucket.
+
+After the change the app queries **only** the new bucket: logs still stored in the previous bucket are not read, so the history restarts with the data the new bucket receives.
+
+<Aside type="note">
+The bucket name is an app setting, so **every user** needs `app-settings:objects:read` to resolve it. Without that permission the app falls back to `ms_teams` and shows an "App settings could not be loaded" banner.
+</Aside>
 
 ### Creating a bucket
 
@@ -267,15 +283,21 @@ When the bucket doesn't exist, a form appears:
 
 ### Permissions required
 
-The app needs these permissions to manage the bucket:
-- `storage:bucket-definitions:read` — check if bucket exists
-- `storage:bucket-definitions:write` — create the bucket
+Bucket management uses these app scopes:
+
+- `storage:bucket-definitions:read` — check whether the bucket exists, show its retention
+- `storage:bucket-definitions:write` — create the bucket, update its retention
+
+Changing the bucket name also writes the app settings object, so it needs `app-settings:objects:write`.
+
+These are scopes declared by the app package; what actually decides access is the IAM permission of the signed-in user, because Dynatrace intersects app scopes with user permissions. Grant the corresponding permissions to the groups that administer the integration.
 
 ### Troubleshooting
 
 | Symptom | Likely cause | Solution |
 |---------|-------------|----------|
-| "You don't have the required permissions" (403) | User token missing `storage:bucket-definitions:read`/`write` scopes | Contact your Dynatrace administrator to add these OAuth scopes to the app. |
+| "You don't have the required permissions" (403) | The signed-in user lacks `storage:bucket-definitions:write`; app scopes alone are not enough | Grant that permission to the user's group in the Dynatrace IAM policies. |
+| The bucket name cannot be changed | The signed-in user lacks `app-settings:objects:write` | Grant it to administrators of the integration. |
 | Bucket not found after creation | Bucket name differs from what the app expects | The app uses the name from settings. Check that the created bucket matches the expected name. |
 | All pages show no data | Bucket exists but is empty or collector hasn't written yet | Verify the collector is running and writing to the correct bucket. Check [Feature Status](#3-feature-status). |
 
@@ -762,15 +784,17 @@ The table is searchable — type in the **Search permission...** field to filter
 |--------------|-----------------|
 | `storage:files:read` / `write` / `delete` | **Site File Management** — cannot upload, read, or delete the sites CSV file |
 | `storage:bucket-definitions:read` | **Bucket Configuration** — cannot check if the Grail bucket exists |
+| `storage:bucket-definitions:write` | **Bucket Configuration** — cannot create the bucket or change its retention |
 | `settings.read` / `settings.write` | **OpenPipeline** — cannot validate or generate the pipeline configuration |
 | Grail query scopes | **All data pages** — cannot query call, site, user, or issue data |
 
 ### How to fix missing permissions
 
-1. Go to **Dynatrace → Apps → MS Teams Observability → Settings**.
-2. Under **OAuth scopes**, ensure all required scopes are checked.
-3. Save the configuration.
-4. Return to this panel and verify the scopes now show `True`.
+The scopes above are declared by the app package; they are not granted selectively at runtime. Access is the intersection of those scopes with the **IAM permissions of the signed-in user**, so a scope that shows `False` means the user's permissions are missing:
+
+1. In Dynatrace, open **Identity & access management → Policy management**.
+2. Grant the missing permission (for example `storage:bucket-definitions:write`) to the group that should use that feature.
+3. Reopen the app so effective permissions are refreshed, then check this panel again.
 
 ### Troubleshooting
 
