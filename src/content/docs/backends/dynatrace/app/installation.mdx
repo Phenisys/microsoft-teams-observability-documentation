@@ -38,6 +38,18 @@ The application supports two modes:
 
 App source repository: <a href="https://github.com/Phenisys/microsoft-teams-observability-dynatrace-app" target="_blank" rel="noopener noreferrer">microsoft-teams-observability-dynatrace-app</a>
 
+## Point the app at your bucket (optional)
+
+The app reads the Grail bucket named in its **OpenPipeline destination bucket** setting, `ms_teams` by default. If your Grail naming rules impose another bucket, set it explicitly:
+
+<Steps>
+1. Make sure the bucket exists — in Grail settings, or let **Configuration → Bucket Configuration** create it.
+2. In **Configuration → Bucket Configuration**, enter the bucket name and save.
+3. Route the OpenPipeline storage assignment to that same bucket.
+</Steps>
+
+The app then queries only that bucket. Every user needs `app-settings:objects:read`, otherwise the app falls back to `ms_teams`.
+
 ## Activate Live Mode
 
 Complete the following steps **after** configuring Dynatrace (Grail, OpenPipeline, Credential Vault) and the collector output:

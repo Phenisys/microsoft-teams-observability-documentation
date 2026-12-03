@@ -14,14 +14,14 @@ Run <a href={`${import.meta.env.BASE_URL}collector/troubleshooting/`}>Collector 
 
 ## Grail Bucket Issues
 
-### No data in `ms_teams` bucket
+### No data in the Grail bucket
 
 If collector-side checks are green, focus on Grail storage.
 
 **Checks**
-1. Confirm `ms_teams` bucket exists and is active.
+1. Confirm the bucket the app reads exists and is active — the app setting **OpenPipeline destination bucket**, `ms_teams` by default.
 2. Confirm retention settings and write permissions are valid.
-3. Confirm collector export target tenant is correct.
+3. Confirm the collector's export target tenant is the tenant that owns that bucket.
 4. Query recent logs in Grail to verify ingestion timestamps.
 
 ## Dynatrace API Authentication
@@ -45,7 +45,7 @@ If collector-side checks are green, the issue is in OpenPipeline processing.
 **Checks**
 1. Confirm the Teams pipeline is active.
 2. Confirm routing pattern matches `MSTeams_*`.
-3. Confirm storage assignment points to `ms_teams`.
+3. Confirm storage assignment points to the bucket the app reads (app setting **OpenPipeline destination bucket**, `ms_teams` by default).
 4. Check OpenPipeline diagnostics for step-level errors.
 
 ## Application Live Mode
@@ -57,7 +57,7 @@ If collector-side checks are green, verify app configuration and data visibility
 **Checks**
 1. Confirm Live mode is enabled in Installation and Configuration.
 2. Confirm Credential Vault reference is valid and accessible to the app.
-3. Confirm recent records exist in the `ms_teams` bucket.
+3. Confirm recent records exist in the bucket the app reads (**OpenPipeline destination bucket**, `ms_teams` by default).
 4. Wait at least one full collector cycle after any app configuration change.
 
 ## Credential Vault or Save Errors
